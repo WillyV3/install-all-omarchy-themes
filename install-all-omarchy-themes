@@ -1,0 +1,143 @@
+#!/bin/bash
+# Install all community Omarchy themes from GitHub
+
+# Color codes for output
+GREEN='\e[32m'
+BLUE='\e[34m'
+RED='\e[31m'
+RESET='\e[0m'
+
+THEMES=(
+  "https://github.com/JJDizz1L/aetheria"
+  "https://github.com/tahfizhabib/omarchy-amberbyte-theme"
+  "https://github.com/vale-c/omarchy-arc-blueberry"
+  "https://github.com/davidguttman/archwave"
+  "https://github.com/bjarneo/omarchy-ash-theme"
+  "https://github.com/tahfizhabib/omarchy-artzen-theme"
+  "https://github.com/bjarneo/omarchy-aura-theme"
+  "https://github.com/guilhermetk/omarchy-all-hallows-eve-theme"
+  "https://github.com/abhijeet-swami/omarchy-ayaka-theme"
+  "https://github.com/Hydradevx/omarchy-azure-glow-theme"
+  "https://github.com/somerocketeer/omarchy-bauhaus-theme"
+  "https://github.com/HANCORE-linux/omarchy-blackgold-theme"
+  "https://github.com/HANCORE-linux/omarchy-blackturq-theme"
+  "https://github.com/dotsilva/omarchy-bluedotrb-theme"
+  "https://github.com/hipsterusername/omarchy-blueridge-dark-theme"
+  "https://github.com/Luquatic/omarchy-catppuccin-dark"
+  "https://github.com/Grey-007/citrus-cynapse"
+  "https://github.com/hoblin/omarchy-cobalt2-theme"
+  "https://github.com/noahljungberg/omarchy-darcula-theme"
+  "https://github.com/HANCORE-linux/omarchy-demon-theme"
+  "https://github.com/dotsilva/omarchy-dotrb-theme"
+  "https://github.com/ShehabShaef/omarchy-drac-theme"
+  "https://github.com/catlee/omarchy-dracula-theme"
+  "https://github.com/celsobenedetti/omarchy-evergarden"
+  "https://github.com/TyRichards/omarchy-felix-theme"
+  "https://github.com/bjarneo/omarchy-fireside-theme"
+  "https://github.com/euandeas/omarchy-flexoki-light-theme"
+  "https://github.com/euandeas/omarchy-flexoki-dark-theme"
+  "https://github.com/abhijeet-swami/omarchy-forest-green-theme"
+  "https://github.com/bjarneo/omarchy-frost-theme"
+  "https://github.com/bjarneo/omarchy-futurism-theme"
+  "https://github.com/tahayvr/omarchy-gold-rush-theme"
+  "https://github.com/kalk-ak/omarchy-green-garden-theme"
+  "https://github.com/joaquinmeza/omarchy-hakker-green-theme"
+  "https://github.com/RiO7MAKK3R/omarchy-infernium-dark-theme"
+  "https://github.com/steve-lohmeyer/omarchy-mars-theme"
+  "https://github.com/JaxonWright/omarchy-midnight-theme"
+  "https://github.com/hipsterusername/omarchy-milkmatcha-light-theme"
+  "https://github.com/Swarnim114/omarchy-monochrome-theme"
+  "https://github.com/bjarneo/omarchy-monokai-theme"
+  "https://github.com/somerocketeer/omarchy-nagai-poolside-theme"
+  "https://github.com/monoooki/omarchy-neo-sploosh-theme"
+  "https://github.com/RiO7MAKK3R/omarchy-neovoid-theme"
+  "https://github.com/bjarneo/omarchy-nes-theme"
+  "https://github.com/RiO7MAKK3R/omarchy-omacarchy-theme"
+  "https://github.com/sc0ttman/omarchy-one-dark-pro-theme"
+  "https://github.com/imbypass/omarchy-pandora-theme"
+  "https://github.com/bjarneo/omarchy-pina-theme"
+  "https://github.com/ITSZXY/pink-blood-omarchy-theme"
+  "https://github.com/bjarneo/omarchy-pulsar-theme"
+  "https://github.com/Grey-007/purple-moon"
+  "https://github.com/dotsilva/omarchy-purplewave-theme"
+  "https://github.com/rondilley/omarchy-retropc-theme"
+  "https://github.com/guilhermetk/omarchy-rose-pine-dark"
+  "https://github.com/HANCORE-linux/omarchy-roseofdune-theme"
+  "https://github.com/bjarneo/omarchy-sakura-theme"
+  "https://github.com/HANCORE-linux/omarchy-sapphire-theme"
+  "https://github.com/HANCORE-linux/omarchy-shadesofjade-theme"
+  "https://github.com/TyRichards/omarchy-space-monkey-theme/"
+  "https://github.com/bjarneo/omarchy-snow-theme"
+  "https://github.com/Gazler/omarchy-solarized-theme"
+  "https://github.com/dfrico/omarchy-solarized-light-theme"
+  "https://github.com/motorsss/omarchy-solarizedosaka-theme"
+  "https://github.com/rondilley/omarchy-sunset-theme"
+  "https://github.com/TyRichards/omarchy-super-game-bro-theme"
+  "https://github.com/omacom-io/omarchy-synthwave84-theme/"
+  "https://github.com/Ahmad-Mtr/omarchy-temerald-theme"
+  "https://github.com/Justin-De-Sio/omarchy-tokyoled-theme"
+  "https://github.com/monoooki/omarchy-torrentz-hydra-theme"
+  "https://github.com/leonardobetti/omarchy-tycho"
+  "https://github.com/hipsterusername/omarchy-waveform-dark-theme"
+  "https://github.com/thmoee/omarchy-vesper-theme"
+  "https://github.com/tahayvr/omarchy-vhs80-theme"
+  "https://github.com/vyrx-dev/omarchy-void-theme"
+)
+
+TOTAL=${#THEMES[@]}
+THEMES_DIR="$HOME/.config/omarchy/themes"
+TEMP_LOG=$(mktemp)
+MAX_JOBS=10  # Run 10 clones in parallel
+
+echo -e "${BLUE}Installing $TOTAL community Omarchy themes in parallel...${RESET}\n"
+
+# Function to clone a single theme
+clone_theme() {
+  local REPO_URL="$1"
+  local THEME_NAME=$(basename "$REPO_URL" .git | sed -E 's/^omarchy-//; s/-theme$//')
+  local THEME_PATH="$THEMES_DIR/$THEME_NAME"
+
+  # Check if already installed
+  if [ -d "$THEME_PATH" ]; then
+    echo "SKIP:$THEME_NAME" >> "$TEMP_LOG"
+    return
+  fi
+
+  # Shallow clone (faster - only latest commit)
+  if git clone --depth 1 --quiet "$REPO_URL" "$THEME_PATH" 2>/dev/null; then
+    echo "OK:$THEME_NAME" >> "$TEMP_LOG"
+  else
+    echo "FAIL:$THEME_NAME" >> "$TEMP_LOG"
+  fi
+}
+
+export -f clone_theme
+export THEMES_DIR TEMP_LOG
+
+# Run clones in parallel batches
+for i in "${!THEMES[@]}"; do
+  clone_theme "${THEMES[$i]}" &
+
+  # Limit concurrent jobs
+  if (( (i + 1) % MAX_JOBS == 0 )); then
+    wait
+    echo -e "${BLUE}Progress: $((i + 1))/$TOTAL${RESET}"
+  fi
+done
+
+# Wait for remaining jobs
+wait
+
+# Count results
+SUCCESS=$(grep -c "^OK:" "$TEMP_LOG" 2>/dev/null || echo 0)
+FAILED=$(grep -c "^FAIL:" "$TEMP_LOG" 2>/dev/null || echo 0)
+SKIPPED=$(grep -c "^SKIP:" "$TEMP_LOG" 2>/dev/null || echo 0)
+
+rm -f "$TEMP_LOG"
+
+echo -e "${GREEN}Installation complete!${RESET}"
+echo -e "  Installed: ${GREEN}$SUCCESS${RESET}"
+echo -e "  Skipped:   ${BLUE}$SKIPPED${RESET}"
+echo -e "  Failed:    ${RED}$FAILED${RESET}"
+echo
+echo -e "Browse themes with: ${BLUE}omarchy-theme-set${RESET}"
